@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JKGOLD - ยืนยันการขาย</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="icon" href="/assets/logo.png" type="image/png" />
+  <link rel="stylesheet" href="/css/style.css" />
+  <style>
+    .sell-container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 2rem;
+    }
+    .sell-box {
+      background: var(--panel-bg);
+      padding: 3rem;
+      border-radius: 1.5rem;
+      box-shadow: 0 0 40px rgba(255, 215, 0, 0.1);
+      width: 100%;
+      max-width: 600px;
+      border: 1px solid var(--gold-color);
+      text-align: center;
+      transition: border-color 0.3s ease;
+    }
+    .locked-price {
+      font-size: 5rem;
+      font-weight: 800;
+      color: var(--gold-color);
+      margin: 1rem 0;
+      text-shadow: 0 0 20px var(--gold-glow);
+      font-variant-numeric: tabular-nums;
+    }
+    .amount-input {
+      font-size: 3rem;
+      text-align: center;
+      padding: 1rem;
+      font-weight: bold;
+    }
+    .total-value {
+      font-size: 2.5rem;
+      color: var(--up-color);
+      margin-top: 1rem;
+      font-weight: bold;
+    }
+    .btn-group {
+      display: flex;
+      gap: 1rem;
+      margin-top: 3rem;
+    }
+    .btn-secondary {
+      background: transparent;
+      border: 1px solid var(--text-secondary);
+      color: var(--text-secondary);
+    }
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: white;
+      transform: none;
+      box-shadow: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar" style="position: absolute; top: 0; left: 0; right: 0;">
+    <div class="brand">JKGOLD</div>
+    <div class="header-controls">
+      <button id="logoutBtn" class="logout-btn">Logout</button>
+    </div>
+  </div>
+
+  <div class="sell-container" style="display: none;" id="sellLayout">
+    <div class="sell-box" id="sellBox">
+      <h2 id="assetTypeTitle" style="color: var(--text-secondary); text-transform: uppercase; letter-spacing: 2px;">ราคา JK Gold ล็อคไว้ที่</h2>
+      <div class="locked-price" id="lockedPriceDisplay">---</div>
+      
+      <div id="creditBadge" style="display: none; background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.3); padding: 0.75rem 1.5rem; border-radius: 1rem; margin-top: 1rem; color: var(--up-color); font-weight: 600;">
+        💰 มียอดเงินเบิกเกินคงเหลือ: <span id="currentCreditDisplay">0</span> บาท (จะหักให้อัตโนมัติ)
+      </div>
+
+      <div style="margin-top: 2rem;">
+        <label style="display: block; color: var(--text-secondary); font-size: 1.25rem; margin-bottom: 1rem;">ระบุยอดทั้งหมด (บาท) *ขั้นต่ำ 100,000</label>
+        <input type="number" id="amountInput" class="form-control amount-input" placeholder="100000" step="1000" min="100000" />
+      </div>
+
+      <div style="margin-top: 2rem; padding-top: 2rem; border-top: 1px solid rgba(255,255,255,0.1);">
+        <div id="weightLabel" style="color: var(--text-secondary); font-size: 1.25rem;">จำนวนน้ำหนักสุทธิ (กรัม)</div>
+        <div class="total-value" id="totalValueDisplay" style="color: var(--silver-color);">0.000</div>
+      </div>
+
+      <div id="errorMessage" class="error-message" style="font-size: 1.2rem;"></div>
+
+      <div class="btn-group">
+        <button id="cancelBtn" class="btn btn-secondary">ยกเลิก (กลับไปหน้าหลัก)</button>
+        <button id="confirmBtn" class="btn">ยืนยันการขาย (บันทึกข้อมูล)</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/js/sell.js"></script>
+</body>
+</html>

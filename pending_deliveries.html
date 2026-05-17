@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>รายการค้างส่ง - JKGOLD</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Prompt:wght@300;400;600&display=swap" rel="stylesheet">
+</head>
+<body class="admin-view">
+  <div class="glass-bg"></div>
+
+  <!-- Premium Floating Navbar -->
+  <nav class="navbar" style="background: rgba(0,0,0,0.4); backdrop-filter: blur(20px); border-bottom: 1px solid rgba(255,215,0,0.1); padding: 1rem 0; sticky: top; z-index: 1000;">
+    <div class="nav-container" style="max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; padding: 0 2rem;">
+      <div class="logo" style="display: flex; align-items: center; gap: 1rem;">
+        <div style="background: linear-gradient(135deg, var(--gold-color) 0%, #ed6c02 100%); width: 45px; height: 45px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-weight: 900; color: black; font-size: 1.2rem; box-shadow: 0 4px 15px rgba(237, 108, 2, 0.3);">JK</div>
+        <div style="display: flex; flex-direction: column;">
+          <div style="font-weight: 800; font-size: 1.4rem; line-height: 1; letter-spacing: 1px;"><span class="gold-text">GOLD</span></div>
+          <div style="font-size: 0.65rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 2px; margin-top: 2px;">Pending Deliveries</div>
+        </div>
+      </div>
+      <div class="nav-actions" style="display: flex; gap: 0.75rem;">
+        <a href="dashboard.html" class="nav-link" style="padding: 0.6rem 1.25rem; background: rgba(255,255,255,0.05); border-radius: 0.75rem; font-size: 0.85rem; display: flex; align-items: center; gap: 0.5rem; border: 1px solid rgba(255,255,255,0.05); transition: all 0.2s; color: white; text-decoration: none;">
+          <span>🏠</span> หน้าหลัก
+        </a>
+        <a href="admin_calendar.html" class="nav-link" style="padding: 0.6rem 1.25rem; background: rgba(255,215,0,0.1); border-radius: 0.75rem; font-size: 0.85rem; display: flex; align-items: center; gap: 0.5rem; border: 1px solid rgba(255,215,0,0.1); transition: all 0.2s; color: var(--gold-color); text-decoration: none;">
+          <span>📅</span> ปฏิทินจ่ายเงิน
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <!-- Premium Page Header -->
+    <header class="page-header" style="margin-bottom: 3rem; text-align: left; padding: 2rem 0;">
+      <div style="display: flex; align-items: baseline; gap: 1rem;">
+        <h1 class="gold-title" style="font-size: 2.5rem; margin: 0; letter-spacing: -1px;">รายการค้างส่ง</h1>
+        <div style="width: 50px; height: 2px; background: var(--gold-color); opacity: 0.5;"></div>
+      </div>
+      <p class="subtitle" style="margin-top: 0.5rem; font-size: 1.1rem; opacity: 0.7;">ตรวจสอบและติดตามรายการที่ลูกค้าทำราคาไว้แต่ยังไม่ได้ส่งมอบสินค้า</p>
+    </header>
+
+    <div class="dashboard-grid" style="gap: 2.5rem;">
+      <!-- Hero Summary Card -->
+      <div class="stat-card full-width" style="background: linear-gradient(135deg, rgba(255,215,0,0.05) 0%, rgba(0,0,0,0.3) 100%); border: 1px solid rgba(255,215,0,0.2); padding: 3rem; position: relative; overflow: hidden; border-radius: 2rem;">
+        <div style="position: absolute; top: -20px; right: -20px; font-size: 10rem; opacity: 0.03; transform: rotate(-15deg); pointer-events: none;">📦</div>
+        
+        <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+          <span style="text-transform: uppercase; letter-spacing: 3px; font-size: 0.8rem; color: var(--gold-color); font-weight: 700;">TOTAL PENDING VALUE</span>
+          <div class="stat-value" id="totalPendingValue" style="font-size: 4rem; font-weight: 900; text-shadow: 0 10px 30px rgba(0,0,0,0.5);">--- <small style="font-size: 1.5rem; font-weight: 400; opacity: 0.5;">บาท</small></div>
+        </div>
+
+        <div style="margin-top: 2rem; display: flex; gap: 2rem; align-items: center; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 2rem;">
+          <div style="display: flex; align-items: center; gap: 0.75rem;">
+            <div style="width: 10px; height: 10px; border-radius: 50%; background: var(--down-color); box-shadow: 0 0 10px var(--down-color);"></div>
+            <span id="pendingCount" style="font-weight: 600; font-size: 1.1rem;">0 รายการค้างส่ง</span>
+          </div>
+          <div style="color: var(--text-secondary); font-size: 0.9rem;">|</div>
+          <div id="branchSummaryCount" style="color: var(--text-secondary); font-size: 0.9rem;">จากลูกค้า 0 ราย</div>
+        </div>
+      </div>
+
+      <!-- Search & Filters Container -->
+      <div class="full-width" style="margin-top: 1rem;">
+        <div class="section-header" style="margin-bottom: 1.5rem;">
+          <h2 style="font-size: 1.25rem; letter-spacing: 1px; color: var(--text-secondary);">ค้นหาและคัดกรอง</h2>
+        </div>
+        <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+          <div class="search-box" style="flex: 2; min-width: 300px;">
+            <input type="text" id="searchBranch" placeholder="ค้นหาชื่อลูกค้า หรืออีเมล..." class="form-control" style="height: 60px; font-size: 1.1rem; padding: 0 2rem; border-radius: 1rem; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.1);">
+          </div>
+          <div style="flex: 1; min-width: 200px;">
+            <input type="date" id="filterDate" class="form-control" style="height: 60px; font-size: 1.1rem; padding: 0 1.5rem; border-radius: 1rem; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.1); color: white; color-scheme: dark;">
+          </div>
+          <button class="btn" id="clearFilters" style="height: 60px; border-radius: 1rem; background: rgba(255,255,255,0.05); color: var(--text-secondary); border: 1px solid rgba(255,255,255,0.1); padding: 0 1.5rem;">ล้างตัวกรอง</button>
+        </div>
+      </div>
+
+      <!-- Pending List Section -->
+      <div class="transaction-list-container full-width" style="margin-top: 2rem;">
+        <div class="section-header" style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 2rem;">
+          <h2 style="font-size: 1.5rem; font-weight: 700;">รายละเอียดรายบุคคล</h2>
+          <div style="height: 1px; flex: 1; background: rgba(255,255,255,0.05); margin: 0 2rem;"></div>
+        </div>
+        <div id="pendingList" class="transaction-list">
+          <div class="loading-spinner">กำลังโหลดข้อมูล...</div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/auth.js"></script>
+  <script type="module" src="js/pending_deliveries.js"></script>
+</body>
+</html>

@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JKGOLD - Admin Calendar</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="icon" href="/assets/logo.png" type="image/png" />
+  <link rel="stylesheet" href="/css/style.css" />
+  <style>
+    .admin-calendar-page {
+      padding: 1rem 2rem;
+      width: 98%;
+      max-width: none;
+      margin: 0 auto;
+    }
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      color: var(--text-secondary);
+      text-decoration: none;
+      margin-bottom: 2rem;
+      gap: 0.5rem;
+      transition: color 0.2s;
+    }
+    .back-link:hover {
+      color: var(--gold-color);
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <a href="/dashboard.html" class="brand" style="display: flex; align-items: center; text-decoration: none; cursor: pointer;">
+      <img src="/assets/logo.png" alt="JK GOLD Logo" style="height: 50px; width: 50px; object-fit: contain; margin-right: 15px;">
+      <span style="font-size: 1.6rem; font-weight: 900; color: var(--gold-color); letter-spacing: 1.5px; text-shadow: 0 0 15px var(--gold-glow);">JK GOLD</span>
+    </a>
+    <div class="header-controls">
+      <div id="userEmailDisplay" style="color: var(--text-secondary); margin-right: 1.5rem; font-size: 0.9rem; font-weight: 500;"></div>
+      <button id="logoutBtn" class="logout-btn">Logout</button>
+    </div>
+  </div>
+
+  <div class="admin-calendar-page" id="adminLayout" style="display: none;">
+    <header style="margin-bottom: 3rem;">
+      <a href="/dashboard.html" class="back-link" style="font-size: 1.1rem; margin-bottom: 1.5rem;">
+        <span style="background: rgba(255,215,0,0.1); width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; border: 1px solid var(--gold-color); margin-right: 0.5rem;">←</span> 
+        กลับสู่หน้า Dashboard
+      </a>
+      
+      <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-top: 1rem;">
+        <div>
+          <h1 id="pageTitle" style="font-size: 2.5rem; font-weight: 800; color: var(--gold-color); text-shadow: 0 0 30px var(--gold-glow); margin-bottom: 0.5rem;">ปฏิทินการจ่ายเงิน</h1>
+          <p style="color: var(--text-secondary); font-size: 1.1rem;">ตรวจสอบสถานะการชำระเงินรายวันของลูกค้าทุกคน</p>
+        </div>
+        <div id="calendarMonth" style="font-size: 1.8rem; font-weight: bold; color: white; border-bottom: 2px solid var(--gold-color); padding-bottom: 0.5rem;"></div>
+      </div>
+    </header>
+
+    <div class="panel" style="background: rgba(18, 18, 18, 0.4); border-color: rgba(255, 215, 0, 0.2); padding: 2rem;">
+      <div class="calendar-container">
+        <div class="calendar-header">
+          <div>อา.</div><div>จ.</div><div>อ.</div><div>พ.</div><div>พฤ.</div><div>ศ.</div><div>ส.</div>
+        </div>
+        <div class="calendar-grid" id="calendarGrid">
+          <!-- Calendar days will be generated here -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Payment Modal -->
+  <div id="paymentModal" class="modal" style="display: none;">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="modalTitle">รายการวันที่ --/--/----</h2>
+        <button class="close-modal" id="closeModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div id="modalTransactionList" class="modal-list">
+          <!-- Transactions for selected day -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Extra Sale Modal -->
+  <div id="extraSaleModal" class="modal" style="display: none;">
+    <div class="modal-content" style="max-width: 500px;">
+      <div class="modal-header">
+        <h2>เพิ่มรายการขายส่วนเกิน</h2>
+        <button class="close-modal" id="closeExtraModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+          <div class="form-group">
+            <label>ประเภทสินทรัพย์</label>
+            <select id="extraAssetType" class="form-control" style="background: rgba(0,0,0,0.4);">
+              <option value="gold">ทองคำ (96.5%)</option>
+              <option value="silver">เงิน (Silver)</option>
+            </select>
+          </div>
+          
+          <div style="background: rgba(255,215,0,0.05); padding: 1rem; border-radius: 0.5rem; border: 1px solid rgba(255,215,0,0.1); text-align: center;">
+            <div style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 0.25rem;">ราคาตลาดปัจจุบัน</div>
+            <div id="extraCurrentPrice" style="font-size: 1.5rem; font-weight: bold; color: var(--gold-color);">กำลังโหลดราคา...</div>
+          </div>
+
+          <div class="form-group">
+            <label id="extraWeightLabel">น้ำหนักส่วนเกิน (กรัม)</label>
+            <input type="number" id="extraWeightInput" class="form-control" placeholder="ระบุน้ำหนัก" step="0.001">
+          </div>
+
+          <div style="background: rgba(255,255,255,0.02); padding: 1rem; border-radius: 0.5rem;">
+            <div style="display: flex; justify-content: space-between; font-size: 0.9rem;">
+              <span>ยอดรวมเงินประเมิน:</span>
+              <span id="extraTotalValue" style="font-weight: bold; color: var(--up-color);">0.00 บาท</span>
+            </div>
+          </div>
+
+          <button id="saveExtraBtn" class="btn" style="margin-top: 1rem;">ยืนยันบันทึกรายการ</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/js/admin_calendar.js"></script>
+</body>
+</html>

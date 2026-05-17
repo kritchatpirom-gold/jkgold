@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JKGOLD - รายงานสรุปยอด</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="icon" href="/assets/logo.png" type="image/png" />
+  <link rel="stylesheet" href="/css/style.css" />
+  <style>
+    .reports-page {
+      padding: 2rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .filter-section {
+      background: rgba(255, 255, 255, 0.05);
+      padding: 1.5rem;
+      border-radius: 1rem;
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      margin-bottom: 2rem;
+      display: flex;
+      gap: 1.5rem;
+      align-items: flex-end;
+    }
+    .report-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 3rem;
+    }
+    .report-card {
+      background: rgba(26, 29, 36, 0.7);
+      padding: 1.5rem;
+      border-radius: 1rem;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      text-align: center;
+      transition: transform 0.3s;
+    }
+    .report-card:hover {
+      transform: translateY(-5px);
+      border-color: var(--gold-color);
+    }
+    .report-label {
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      margin-bottom: 0.5rem;
+      display: block;
+    }
+    .report-value {
+      font-size: 1.8rem;
+      font-weight: bold;
+      color: white;
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <a href="/dashboard.html" class="brand" style="display: flex; align-items: center; text-decoration: none; cursor: pointer;">
+      <img src="/assets/logo.png" alt="JK GOLD Logo" style="height: 50px; width: 50px; object-fit: contain; margin-right: 15px;">
+      <span style="font-size: 1.6rem; font-weight: 900; color: var(--gold-color); letter-spacing: 1.5px; text-shadow: 0 0 15px var(--gold-glow);">JK GOLD</span>
+    </a>
+    <div class="header-controls">
+      <div id="userEmailDisplay" style="color: var(--text-secondary); margin-right: 1.5rem; font-size: 0.9rem; font-weight: 500;"></div>
+      <button id="logoutBtn" class="logout-btn">Logout</button>
+    </div>
+  </div>
+
+  <div class="reports-page">
+    <header style="margin-bottom: 2rem;">
+      <h1 style="color: var(--gold-color); font-size: 2.5rem; margin-bottom: 0.5rem;">รายงานสรุปยอดรายวัน</h1>
+      <p style="color: var(--text-secondary);">เลือกวันที่ที่ต้องการตรวจสอบข้อมูลสรุปการซื้อขาย</p>
+    </header>
+
+    <div class="filter-section" style="flex-wrap: wrap;">
+      <div class="form-group" style="margin-bottom: 0; flex: 1; min-width: 200px;">
+        <label>เลือกวันที่</label>
+        <input type="date" id="reportDate" class="form-control" style="background: rgba(0,0,0,0.3);">
+      </div>
+      <div class="form-group" style="margin-bottom: 0; flex: 1; min-width: 200px; position: relative;">
+        <label>ชื่อ (User)</label>
+        <input type="text" id="filterBranchInput" class="form-control" placeholder="คลิกเพื่อเลือกหรือพิมพ์เพื่อค้นหา..." style="background: rgba(0,0,0,0.3);" autocomplete="off">
+        <div id="customDropdown" style="display: none; position: absolute; top: 100%; left: 0; right: 0; background: #1a1d24; border: 1px solid rgba(255,215,0,0.3); border-radius: 0.5rem; max-height: 250px; overflow-y: auto; z-index: 1000; box-shadow: 0 10px 25px rgba(0,0,0,0.5); margin-top: 5px;">
+          <!-- Dropdown items will be here -->
+        </div>
+      </div>
+      <div class="form-group" style="margin-bottom: 0; flex: 1; min-width: 200px;">
+        <label>ประเภทสินค้า</label>
+        <select id="filterType" class="form-control" style="background: rgba(0,0,0,0.3);">
+          <option value="all">ทั้งหมด</option>
+          <option value="gold">ทองคำ</option>
+          <option value="silver">ซิลเวอร์</option>
+        </select>
+      </div>
+      <button id="searchBtn" class="btn" style="width: auto; padding: 0 2.5rem; height: 50px; background: linear-gradient(135deg, #ff8c00 0%, #ed6c02 100%); border-color: #ff8c00; box-shadow: 0 4px 15px rgba(255, 140, 0, 0.3);">ค้นหาข้อมูล</button>
+    </div>
+
+    <div id="reportContent" style="display: none;">
+      <div class="report-grid">
+        <div class="report-card">
+          <span class="report-label">ยอดรวมทองคำ</span>
+          <div id="resGoldWeight" class="report-value gold">0.000 <small>กรัม</small></div>
+        </div>
+        <div class="report-card">
+          <span class="report-label">ยอดรวมซิลเวอร์</span>
+          <div id="resSilverWeight" class="report-value" style="color: var(--silver-color);">0.000 <small>กก.</small></div>
+        </div>
+        <div class="report-card">
+          <span class="report-label">ยอดรวมมูลค่า (บาท)</span>
+          <div id="resTotalValue" class="report-value">0.00 <small>บาท</small></div>
+        </div>
+        <div class="report-card">
+          <span class="report-label">ราคาเฉลี่ยทอง (ล็อค)</span>
+          <div id="resAvgGold" class="report-value gold">0 <small>บาท</small></div>
+        </div>
+        <div class="report-card">
+          <span class="report-label">ราคาเฉลี่ยซิลเวอร์ (ล็อค)</span>
+          <div id="resAvgSilver" class="report-value" style="color: var(--silver-color);">0 <small>บาท</small></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3 style="margin-bottom: 1.5rem; color: var(--gold-color);">รายการขายของวันทื่ <span id="displayDateText">--</span></h3>
+        <div class="transaction-list" id="reportTransactionList">
+          <!-- List will be populated here -->
+        </div>
+      </div>
+    </div>
+    
+    <div id="noDataText" style="text-align: center; padding: 5rem; color: var(--text-secondary); display: none;">
+      ไม่พบข้อมูลการซื้อขายในวันที่เลือก
+    </div>
+  </div>
+
+  <script type="module" src="/js/reports.js"></script>
+</body>
+</html>
